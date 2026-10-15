@@ -89,7 +89,8 @@
 		<!-- override transitive dependency versions to fix CVEs -->
 		<logback.version>1.2.13</logback.version>
 		<nimbus-jose-jwt.version>9.37.4</nimbus-jose-jwt.version>
-		<tomcat.version>9.0.120</tomcat.version>
+        <spring-security.version>5.7.12</spring-security.version>
+		<tomcat.version>9.0.122</tomcat.version>
 		<woodstox-core.version>7.1.1</woodstox-core.version>
 		<jettison.version>1.5.4</jettison.version>
 		<!-- Plugins Version sort by alphabet -->
@@ -302,6 +303,13 @@
 				<scope>test</scope>
 			</dependency>
 			<!-- declare Spring BOMs in order -->
+			<dependency>
+				<groupId>org.springframework.security</groupId>
+				<artifactId>spring-security-bom</artifactId>
+				<version>${spring-security.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework</groupId>
 				<artifactId>spring-framework-bom</artifactId>
