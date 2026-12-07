@@ -16,7 +16,6 @@
  */
 package com.ctrip.framework.apollo.portal.component.emailbuilder;
 
-import com.google.common.base.Joiner;
 import com.google.gson.Gson;
 
 import com.ctrip.framework.apollo.common.constants.GsonType;
@@ -38,7 +37,6 @@ public class GrayPublishEmailBuilder extends ConfigPublishEmailBuilder {
   private static final String EMAIL_SUBJECT = "[Apollo] 灰度发布";
 
   private Gson gson = new Gson();
-  private Joiner IP_JOINER = Joiner.on(", ");
 
   @Override
   protected String subject() {
@@ -65,9 +63,7 @@ public class GrayPublishEmailBuilder extends ConfigPublishEmailBuilder {
       ReleaseHistoryBO releaseHistory) {
 
     Map<String, Object> context = releaseHistory.getOperationContext();
-    Object rules = context.get("rules");
-    List<GrayReleaseRuleItemDTO> ruleItems =
-        rules == null ? null : gson.fromJson(rules.toString(), GsonType.RULE_ITEMS);
+    List<GrayReleaseRuleItemDTO> ruleItems = parseRuleItems(context.get("rules"));
 
 
     if (CollectionUtils.isEmpty(ruleItems)) {
@@ -78,10 +74,19 @@ public class GrayPublishEmailBuilder extends ConfigPublishEmailBuilder {
       String clientAppId = ruleItem.getClientAppId();
       Set<String> ips = ruleItem.getClientIpList();
 
-      rulesHtmlBuilder.append("<b>AppId:&nbsp;</b>").append(clientAppId)
+      rulesHtmlBuilder.append("<b>AppId:&nbsp;</b>").append(escapeHtml(clientAppId))
           .append("&nbsp;&nbsp; <b>IP:&nbsp;</b>");
 
-      IP_JOINER.appendTo(rulesHtmlBuilder, ips);
+      if (ips != null) {
+        boolean firstIp = true;
+        for (String ip : ips) {
+          if (!firstIp) {
+            rulesHtmlBuilder.append(", ");
+          }
+          firstIp = false;
+          rulesHtmlBuilder.append(escapeHtml(ip));
+        }
+      }
     }
     String grayRulesModuleContent = portalConfig.emailGrayRulesModuleTemplate().replaceAll(
         EMAIL_CONTENT_GRAY_RULES_CONTENT, Matcher.quoteReplacement(rulesHtmlBuilder.toString()));
@@ -89,5 +94,17 @@ public class GrayPublishEmailBuilder extends ConfigPublishEmailBuilder {
     return bodyTemplate.replaceAll(EMAIL_CONTENT_GRAY_RULES_MODULE,
         Matcher.quoteReplacement(grayRulesModuleContent));
 
+  }
+
+  // The operation context reaches the portal as a deserialized map, so "rules" is a
+  // List of maps at runtime, not a JSON string. Serialize it back to JSON instead of
+  // parsing Object.toString(), whose Java map text breaks on values containing
+  // characters such as '=', '/' or quotes and would drop the whole mail.
+  private List<GrayReleaseRuleItemDTO> parseRuleItems(Object rules) {
+    if (rules == null) {
+      return null;
+    }
+    String rulesJson = rules instanceof String ? (String) rules : gson.toJson(rules);
+    return gson.fromJson(rulesJson, GsonType.RULE_ITEMS);
   }
 }

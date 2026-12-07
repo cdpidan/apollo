@@ -60,7 +60,7 @@
 	</developers>
 
 	<properties>
-		<revision>2.5.3</revision>
+		<revision>2.5.4</revision>
 		<java.version>1.8</java.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<apollo-java.version>2.5.0</apollo-java.version>
@@ -90,7 +90,7 @@
 		<logback.version>1.2.13</logback.version>
 		<nimbus-jose-jwt.version>9.37.4</nimbus-jose-jwt.version>
         <spring-security.version>5.7.12</spring-security.version>
-		<tomcat.version>9.0.122</tomcat.version>
+		<tomcat.version>9.0.124</tomcat.version>
 		<woodstox-core.version>7.1.1</woodstox-core.version>
 		<jettison.version>1.5.4</jettison.version>
 		<!-- Plugins Version sort by alphabet -->
